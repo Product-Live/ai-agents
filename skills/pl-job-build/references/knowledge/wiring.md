@@ -16,6 +16,7 @@ This file lists every documented expression root, the input/output types and the
 | `${<taskReferenceName>.output.<name>}` | An output of a previous task: `${table_export_items.output.file}`, `${ftp_get.output.noFile}`, `${find_products.output.totalElements}`. |
 | `${<ref>.output.<name>.<sub>.<sub>}` | Dot navigation inside an object output: `${calculate_start_date.output.result.startDateISO}`, `${data_job_execution_find.output.result.json}`. |
 | `${<ref>.output.result.json[0].response.id}` | Array indexing with `[n]` (0-based) inside an expression. |
+| `${<ref>.output.result.json[*].key}` | The same property of every element of an array, as a list: `"includedFieldKeys": "${find_fields.output.result.json[*].key}"` (documented on the `data-item-find` page). It resolves only on an `INLINE` output: on an `ATTACHMENT` output the list is empty. |
 | `${<ref>.status}` | Status of a previous task: `COMPLETED_WITH_ERRORS` for an optional task that failed (documented); `COMPLETED` for a successful task is an inference. See section 6. |
 | `${workflow.globalVariables.<key>}` | Account-level (global) variable, including protected secrets. The variables tutorial also writes the singular `${workflow.variable.<key>}`. See `variables-and-secrets.md`. |
 | `${workflow.variables.<key>}` and `${workflow.variables.<key>.<sub>}` | Local variable set earlier by a `SET_VARIABLE` task; `null` when missing. |
@@ -161,7 +162,7 @@ The handling-failures page writes the reference as the bare `"protocol_http_perf
 - The key is any label (best practice: lowercase with `_`); the value references a task output (files, numbers, strings or objects). Files become downloadable at the end of the action and in the Actions history panel (user outputs tutorial); the job execution API returns every user output in the execution `output`.
 - Without an entry here, a result "is not downloadable" even if the task produced it.
 - A `notification-display-message` only shows if its `message` output is exposed through `outputParameters`.
-- Tasks executed inside a `SWITCH` branch are not visible in the execution details; expose what happened inside through `outputParameters`. What a reference to a task in a branch that did not run resolves to is not documented.
+- Tasks executed inside a `SWITCH` branch are not visible in the execution details; expose what happened inside through `outputParameters`. What a reference to a task in a branch that did not run resolves to is not documented; the published jobs read it as `null` (generic job 18). Read it directly and handle `null` where it is used.
 - When the job ends through a `TERMINATE` task, the job ends "in success but the user will not view the outputs" unless the `TERMINATE` task lists them in its own `outputParameters` (decision-and-terminate tutorial). "When you terminate a Job you must explicitly define which outputParameters must be displayed."
 - Job chaining: a triggered job exposes its result only through its own `outputParameters` (or those of its `TERMINATE`). The caller reads them at `${run_job.output.result.json[0].response.output.<key>}`.
 

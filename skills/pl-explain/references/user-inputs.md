@@ -134,13 +134,18 @@ Once uploaded, the following properties are accessible in the job:
 ```json
 {
   "input": {
-    "file": {
+    "zip_file": {
       "id": "000000000000000000000001",
-      "url": "https://files.example.com/...",
-      "name": "my_zip_file.zip",
+      "filename": "my_zip_file.zip",
+      "url": "/file/download/1234/.../my_zip_file.zip",
       "hash": "0000000000000000000000000000000000000000000000000000000000000001",
-      "type": "file",
-      "key": "...",
+      "metaProperties": {
+        "filename": "my_zip_file.zip",
+        "extension": "zip",
+        "mimeType": "application/zip",
+        "size": 1048576
+      },
+      "fileType": "USER_ASSET",
       "createdAt": "2024-04-22T13:43:21Z",
       "updatedAt": "2024-04-22T13:43:21Z"
     }
@@ -148,11 +153,15 @@ Once uploaded, the following properties are accessible in the job:
 }
 ```
 
+The file name is `filename`, for example `$.data.file.filename` in a script that receives `"file": "${workflow.input.zip_file}"` in its `data`. The object has no `name`. The `url` has no host.
+
+A job launched through the API receives the value its caller passes (`job-context.md`, section 7), and a file object can then carry only a `url`. A text in place of the file object, such as a local file path, means that the caller did not upload the file: fix the launch, and do not change the job to accept a path.
+
 How to wire it:
 
 - Into a `FILE` typed task input, pass the whole object: `"file": "${workflow.input.zip_file}"`.
 - To let an XSLT read the file, pass the whole object in `params[].select` (`"select": "${workflow.input.zip_file}"`, the documented form); the value the stylesheet receives is not documented, and the generic jobs of the documentation open file params with `doc($p)`, `document($p)` or `unparsed-text($p)` (see `scripting.md` section 4.2).
-- Where the URL itself is the value (a link written into an HTML output, a string inside `data` of a script), use `${workflow.input.zip_file.url}`; `.name` gives the original file name.
+- Where the URL itself is the value (a string inside `data` of a script), use `${workflow.input.zip_file.url}`, a path without host; `.filename` gives the original file name.
 - Never build a `{ "url": ... }` object by hand around the reference.
 
 ## 6. DATE
@@ -251,7 +260,7 @@ Properties: `key`, `title`, `description`, `required`, `type` (`SCREEN`), `multi
 | `TEXT`, `TEXTAREA` | string | `"days": "${workflow.input.days}"` |
 | `SELECT` (single) | option key (string) | `"select": "${workflow.input.language}"` |
 | `SELECT` (`mode: MULTIPLE`) | array of option keys (see section 4) | normalise in a script or jq task |
-| `FILE` | file object (`id`, `url`, `name`, `hash`, ...) | `"file": "${workflow.input.zip_file}"`; `.url` only in string contexts |
+| `FILE` | file object (`id`, `filename`, `url` without host, `metaProperties`, ...) | `"file": "${workflow.input.zip_file}"`; `.url` only in string contexts |
 | `DATE` | ISO 8601 string (`2026-04-22T00:00:00.000Z`) | `"value": "${workflow.input.start_date}"` in a criteria |
 | `FIELD` | field object (property list not documented, see section 7) | `"${workflow.input.target_field.key}"` |
 | `SCREEN` | screen object (`key`, ...) | `"${workflow.input.target_screen.key}"` |
@@ -281,13 +290,6 @@ What an optional input left empty resolves to is not documented: guard it in scr
         { "key": "english", "title": "English" }
       ],
       "default": "english"
-    },
-    {
-      "key": "cover_image",
-      "title": "Cover image",
-      "description": "Optional image shown on the first page",
-      "required": false,
-      "type": "FILE"
     },
     {
       "key": "valid_from",
@@ -321,7 +323,6 @@ What an optional input left empty resolves to is not documented: guard it in scr
         "xslt": "file://assets/catalog.xslt",
         "params": [
           { "name": "language", "select": "${workflow.input.language}" },
-          { "name": "cover_image_url", "select": "${workflow.input.cover_image.url}" },
           { "name": "valid_from", "select": "${workflow.input.valid_from}" }
         ],
         "fileName": "catalog.html"

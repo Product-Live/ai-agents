@@ -119,7 +119,7 @@ Structured answer pattern: set `"responseFormat": "json_object"`, ask for JSON i
 
 ### JSON values from web research
 
-Whether `responseFormat` can be combined with `tools` is not documented. For web research, omit `responseFormat`, request JSON in the prompt and parse the returned text (convention of these skills). The validator warns on `responseFormat: "json_object"` combined with `web-search` on `openai`.
+For OpenAI web search, the documentation says to omit `responseFormat` and to request JSON in the prompt. For the other providers, whether `responseFormat` can be combined with `tools` is not documented. For web research, omit `responseFormat`, request JSON in the prompt and parse the returned text (convention of these skills). The validator warns on `responseFormat: "json_object"` combined with `web-search` on `openai`.
 
 Ask for the supporting URL of each proposed value, then compare it with the returned `sources` in the answer parser. A URL written by the model is not evidence that the provider read the page, and source membership only checks provenance: it does not establish that the page supports the fact. If the required sources are absent or the answer is unusable, follow the job's agreed failure policy: skip and report the item, or fail when the brief requires it.
 

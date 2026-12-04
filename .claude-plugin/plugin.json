@@ -1,7 +1,7 @@
 {
   "name": "product-live",
   "displayName": "Product-Live Data Factory",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Data Factory skills and agents for job design and local task testing.",
   "author": {
     "name": "Product-Live",

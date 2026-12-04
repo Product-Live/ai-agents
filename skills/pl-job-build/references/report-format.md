@@ -71,7 +71,7 @@ Local tests cover the selected tasks and fixtures. Platform runs are reported by
 
 ### Job audit
 
-<Verdict on the final files and the five assessment rows from the auditor. List outstanding findings and improvements by impact. In review mode use the Findings table for their detail.>
+<Verdict on the final files and the six assessment rows from the auditor. List outstanding findings and improvements by impact. In review mode use the Findings table for their detail.>
 
 ### Assumptions
 

@@ -14,7 +14,7 @@ Utilisez ces skills dans votre assistant de code pour travailler sur vos jobs Da
 | `pl-job-run` | Créer ou mettre à jour un job sur votre compte, le lancer avec vos paramètres, examiner une exécution ou télécharger ses fichiers de sortie. |
 | `pl-update` | Vérifier la version installée, mettre à jour ou désinstaller les skills. |
 
-Version 1.1.0. Notes de version : [CHANGELOG.md](CHANGELOG.md).
+Version 1.2.0. Notes de version : [CHANGELOG.md](CHANGELOG.md).
 
 ## Prérequis
 
@@ -30,6 +30,20 @@ Copiez la commande de votre assistant : les commandes Claude Code se tapent dans
 ```text
 /plugin marketplace add Product-Live/ai-agents
 /plugin install product-live@product-live
+```
+
+Sans passer par le marketplace, lancez plutôt cette commande dans un terminal.
+
+macOS, Linux :
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/Product-Live/ai-agents/main/install.sh | bash -s -- --claude
+```
+
+Windows (PowerShell) :
+
+```powershell
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/Product-Live/ai-agents/main/install.ps1))) -Claude
 ```
 
 ### Gemini CLI
@@ -137,17 +151,17 @@ Si le job utilise une variable de compte, `pl-job-build` vous aide à choisir un
 
 ## Mise à jour
 
-- Claude Code : dans un terminal, `claude plugin update product-live@product-live`, puis une nouvelle session. Pour la mise à jour automatique : `/plugin`, onglet Marketplaces, `product-live`, Enable auto-update.
+- Claude Code avec le marketplace : dans un terminal, `claude plugin update product-live@product-live`, puis une nouvelle session. Pour la mise à jour automatique : `/plugin`, onglet Marketplaces, `product-live`, Enable auto-update.
 - Gemini CLI : `gemini extensions update product-live`.
-- Codex, Vibe, Antigravity CLI : relancez la commande d'installation, ou demandez à votre assistant "mets à jour les skills Product-Live".
+- Codex, Vibe, Antigravity CLI, Claude Code sans le marketplace : relancez la commande d'installation, ou demandez à votre assistant "mets à jour les skills Product-Live".
 
 Quand vous utilisez `pl-job-build` ou `pl-job-run`, l'assistant vérifie une fois par conversation si une version plus récente existe. Si elle est disponible, il indique la commande de mise à jour et poursuit votre demande. Pour vérifier directement la version installée, demandez-la à `pl-update`.
 
 ## Désinstallation
 
-- Claude Code : `/plugin uninstall product-live@product-live`.
+- Claude Code avec le marketplace : `/plugin uninstall product-live@product-live`.
 - Gemini CLI : `gemini extensions uninstall product-live`.
-- Codex, Vibe, Antigravity CLI : la commande ci-dessous retire les skills Product-Live de tous les assistants où l'installateur les a posés, et rien d'autre. Pour une installation dans un seul projet, lancez-la depuis la racine du projet et ajoutez `--local` (`-Local` sous Windows).
+- Codex, Vibe, Antigravity CLI, Claude Code sans le marketplace : la commande ci-dessous retire les skills Product-Live de tous les assistants où l'installateur les a posés, et rien d'autre. Pour une installation dans un seul projet, lancez-la depuis la racine du projet et ajoutez `--local` (`-Local` sous Windows).
 
 macOS, Linux :
 
