@@ -76,10 +76,14 @@ With `request.method = "ATTACHMENT"` and `request.contentType = "application/xml
 
 | Path | Type | Meaning |
 | --- | --- | --- |
-| ${apply_all_suggestion.output.result.json} | ARRAY | One entry per operation: {"key": "<operation key>", "response": {...}} where response is the suggestion entity returned by the API (default INLINE JSON output). |
-| ${apply_all_suggestion.output.result.json[0].response.id} | STRING | Id of the entity written by the first operation (note the extra `.response` compared with find tasks). |
+| ${apply_all_suggestion.output.result.json} | ARRAY | Per-operation results for the default INLINE JSON output. The example shows a key and a response. A populated response body on success is not documented as a guarantee. |
+| ${apply_all_suggestion.output.result.json[0].response.id} | STRING | Suggestion ID when the operation returns an entity. |
 | ${apply_all_suggestion.output.result.xml} | FILE | XML file, when outputs declares mediaType application/xml, outputMode ATTACHMENT and outputKey xml. |
-| ${apply_all_suggestion.output.result.json[0].response.isAcknowledged} | BOOLEAN | Acknowledged flag after the apply; the response holds `object` (`suggestion`), `id`, `updatedAt`, `isAcknowledged`. |
+| ${apply_all_suggestion.output.result.json[0].response.isAcknowledged} | BOOLEAN | Acknowledgement flag when present in the response. |
+
+### Counting applied suggestions
+
+For a job that applies and acknowledges open suggestions, keep their distinct IDs before writing. Set `element.isAcknowledged` and `failOnError` to `true`. After a successful write, use `data-suggestion-find` with both criteria: `id in <submitted IDs>` and `isAcknowledged eq true`. Return the find task's `totalElements`. An empty selection returns zero without a write. This count measures the acknowledged state at readback. Concurrent runs over the same IDs can observe the same acknowledgements.
 
 ## Example
 

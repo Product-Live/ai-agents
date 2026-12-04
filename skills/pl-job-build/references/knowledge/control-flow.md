@@ -100,7 +100,7 @@ Expression rules for the `javascript` evaluator:
 
 - `decisionCases` keys are strings compared with the evaluated value: `"YES"`, `"NO"`, `"COMPLETED_WITH_ERRORS"`, `"APP"`, `"PERIODIC"`, or the strings a javascript expression returns (`"success"`, `"failure"` in the documented example).
 - Only the matching branch runs. After the switch, the job continues with the next top-level task.
-- "Details regarding the tasks executed inside the SWITCH task are not visible in job execution details. We recommend the use of the outputParameters to display necessary information regarding what happened inside the SWITCH task." What a reference to a task of a branch that did not run resolves to is not documented: never rely on it.
+- "Details regarding the tasks executed inside the SWITCH task are not visible in job execution details. We recommend the use of the outputParameters to display necessary information regarding what happened inside the SWITCH task." A reference to a task of a branch that did not run is not documented; the published jobs read it as `null` (see the wiring rules below).
 - Reference names inside branches must be unique job-wide (`display_message_yes`, `display_message_no`, `display_message_default`).
 - Guard pattern (used by the published AI jobs): a `SWITCH` whose matching case contains a `TERMINATE` and whose other branches are empty, so the main flow stays readable at the top level. "Only use the Decision as a test for the cases that you want to detect." "Do not over engineer your Jobs."
 - Design convention: combine compatible launch checks whose inputs are already available, such as launch origin and selection presence, in one initial `SWITCH` with the `javascript` evaluator. Keep distinct cases when messages or termination statuses differ, and preserve their priority. A check that depends on a later task's result stays after that task.
@@ -355,7 +355,7 @@ A catalog task (`"type": "SUB_WORKFLOW"`) that runs a list of task executions as
 ## 8. Reference scoping rules
 
 - `taskReferenceName` values are unique across the whole job, including nested branches and loop bodies.
-- A task can reference any task placed before it in execution order. A reference into a branch of a previous `SWITCH` that did not run has no documented value: let every branch write the same `SET_VARIABLE` instead.
+- A task can reference any task placed before it in execution order. A reference into a branch of a previous `SWITCH` that did not run is not documented. The published PDF job (generic job 18) reads the files of an extraction that runs only for a ZIP archive directly, and handles `null` when the extraction did not run. Do the same: read the output directly and handle `null` where it is used. A `SET_VARIABLE` in every branch is not needed.
 - Inside a loop body, references to the loop itself use `${<loopRef>.input.<key>}` and `${<loopRef>.output.iteration}`; references to body tasks of the current iteration use the normal `${<ref>.output.<name>}` form.
 - Outside the loop, only the aggregated `${<loopRef>.output}` is meaningful.
 - Local variables (`${workflow.variables.x}`) are readable anywhere after the `SET_VARIABLE` task that created them, including in later branches and iterations.

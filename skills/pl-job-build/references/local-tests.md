@@ -8,7 +8,7 @@ The calling assistant checks the connection before invoking `pl-job-local-tester
 
 The same connection can offer `validate_job`: SKILL.md (Step 4) calls it on the saved `job.json` after the skill's validator, whether or not the job has testable tasks.
 
-1. Call `describe_tests` without arguments to confirm the connected workspace contains the requested job folder. This check can happen before `job.json` exists. Use the requested job even if other jobs are listed.
+1. Before `job.json` exists, call `describe_tests` once without `jobPath`, to confirm that the job folder is inside one of the returned `workspaces`. When its schema offers `folder`, pass the existing folder that will hold the job: the answer then lists only the jobs of that folder. Without it, an older version lists every job of the workspace, which can be very long: do not repeat that call. Use the requested job even if other jobs are listed. In modify mode, skip this step and pass `jobPath` directly.
 2. After the definition is saved, call `describe_tests` with its absolute `jobPath`. Read the returned tasks, suite paths, authoring conventions and DSL schema. A live response for the intended job, supported tasks and available `run_tests` and `get_test_run` tools are required for delegation. If the connection is lost during testing, use the blocker guidance below.
 3. In create or modify mode, cover each supported task, including tasks in branches and loops. Create missing suites and retain existing cases. Add or revise cases whose behavior the brief changes. If the connected extension cannot test some applicable tasks, report the gap and test the tasks it supports. If the job contains no locally testable tasks, report local tests as not applicable.
 
@@ -19,9 +19,9 @@ const messages = out.logs.map(line => line.replace(/^.*? --- /, ''));
 expect(messages).toContain('Export ready.');
 ```
 
-If publication reports that local tests must pass, inspect the failed cases with `get_test_run` using the `runId` from `run_tests`. If the run was refused before it returned an ID, act on the reason from `run_tests` first. For an unsaved document, identify the affected file and ask the user to save their edits if needed.
+Creation and publication check the package independently of local task tests. Use `run_tests` during authoring and inspect failed cases with `get_test_run` using its run ID. Older extension versions can require a passing local run before publication. If the run was refused before it returned an ID, act on the reason from `run_tests` first. For an unsaved document, identify the affected file and ask the user to save their edits if needed.
 
-The tool contracts determine the supported shapes. For JavaScript, use the returned Vitest convention with `runScript` and `DF_TEST_PATH`. Call the actual job asset with concrete `data` and `resources`. Use a file-backed script for new JavaScript that the extension should test. For XSLT or XSD, use the returned `<taskReferenceName>.df-test.json` format and the task's actual stylesheet or schema where the contract binds it. Store test inputs and expectations outside `job.json`. Keep development-only validation tasks out of the delivered job.
+The tool contracts determine the supported shapes. For JavaScript, use the returned Vitest convention with `runScript` and `DF_TEST_PATH`. Call the actual job asset with concrete `data` and `resources`. The runner calls the script file of a task: an inline `expression` has no file to call. Write new JavaScript as an `expressionFile` asset from the design (`references/asset-guidelines.md`, section 5). For XSLT or XSD, use the returned `<taskReferenceName>.df-test.json` format and the task's actual stylesheet or schema where the contract binds it. Store test inputs and expectations outside `job.json`. Keep development-only validation tasks out of the delivered job.
 
 ## Write useful cases
 

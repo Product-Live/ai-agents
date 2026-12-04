@@ -111,7 +111,9 @@ The calling assistant owns Step 4c delegation, packaging, the final report and t
 
 ### Step 1: frame (create mode)
 
-Read `references/questions.md` and the matching case in `references/use-cases.md`, including web research, product enrichment, analytical reports and table structure imports. Ask up to 5 relevant questions together, with lettered options and a marked recommendation for choices, and free text for concrete values. Skip every question the brief, an instruction file or an earlier reply already answers. Wait for missing answers before designing; in sub-agent mode use the "Needs input" handoff below. Use defaults for unresolved framing choices only when the user explicitly asks for or accepts them. Never invent essential values or resolve contradictory requirements on the user's behalf. If the brief is complete, continue without extra questions.
+Read `references/questions.md` and the matching case in `references/use-cases.md`, including suggestions for review, web research, product enrichment, PDF documents, analytical reports and table structure imports. Ask up to 5 relevant questions together, with lettered options and a marked recommendation for choices, and free text for concrete values. Skip every question the brief, an instruction file or an earlier reply already answers. Wait for missing answers before designing; in sub-agent mode use the "Needs input" handoff below. Use defaults for unresolved framing choices only when the user explicitly asks for or accepts them. Never invent essential values or resolve contradictory requirements on the user's behalf. If the brief is complete, continue without extra questions.
+
+Hand the brief to the architect and the auditor in two lists: the requirements (the user's words and confirmed answers) and the assumptions (what you inferred, for example from a sample file). Check an assumption on the sample before the design depends on it. When a free-text answer changes the design, say in one line how you understood it.
 
 ### Step 2: design the flow
 
@@ -135,7 +137,7 @@ Start from `templates/`:
 | `job.json` | `templates/job.json` | property order: `schema`, `key`, `title`, `icon`, `titleLocal`, `description`, `descriptionLocal`, `userInputs`, `tasks`, `outputParameters` |
 | `assets/*` | none | JavaScript, jq, XSLT, templates, seed XML, HTML; referenced as bare `file://assets/<path>` strings; scripts follow `references/asset-guidelines.md` (English, every documented input shape handled, stop only on purpose) |
 | `<job-dir>/assets/template.xlsx` | `templates/template.xlsx` | for an Excel output (`file-generation-xlsx`): copy this minimal workbook (one empty sheet named `Sheet1`, no personal metadata) as a binary file with a filesystem copy unless the user supplies a template; fill `Sheet1` in the request (for example as the summary sheet), because whether unfilled template sheets are kept is not documented |
-| `README.md` | `templates/README.md` | a short objective and outcome, followed by implementation notes for every task (see `references/job-guidelines.md`, section 7.1); write it from the template, not from the README of an example. Variables, settings and import steps go to the final report. |
+| `README.md` | `templates/README.md` | a short objective and outcome, followed by implementation notes for the choices a reader cannot see in the job (see `references/job-guidelines.md`, section 7.1); write it from the template, not from the README of an example. Variables, settings and import steps go to the final report. |
 | `CHANGELOG.md` | `templates/CHANGELOG.md` | one entry per version |
 | `.jobignore` | `templates/jobignore` | copy as `.jobignore` |
 
@@ -203,7 +205,9 @@ Every file under `references/knowledge/` carries a line that starts with `Refere
 | "The task name is obvious, it must be `send-email`" | Names such as `send-email`, `http-call`, `apply-stylesheet` do not exist. Check `references/knowledge/tasks/index.md`. |
 | "The user is in a hurry, skip the validator" | The validator takes a second; an invalid job costs an import round trip. Run it. |
 | "This warning is probably fine" | Maybe. Say why in the report, one line per warning. |
-| "The job is simple, no README needed" | The README gives a short objective and outcome, plus implementation notes for every task. Write it. |
+| "The job is simple, no README needed" | The README gives a short objective and outcome, plus implementation notes for the choices a reader cannot see in the job. Write it. |
+| "Check every setting, to be safe" | Settings written in `job.json` are checked only when a wrong value would not show on the first run, for example a key that silently matches nothing. A bound on a number or an empty model fails visibly on the first run: no check. |
+| "This case could happen, handle it to be safe" | Handle the cases the brief, the documentation or a run shows. For an undocumented behavior, run the simplest path on the platform and keep what the run shows. |
 | "I can tell the user it works" | Report the actual validation and packaging result; platform results come from pl-job-run. |
 | "This job needs a property the format does not list" | The format is closed: only what `references/knowledge/pitfalls.md` (section 3) and the task references list exists. Find the catalog task or the documented input that does the job. |
 | "I will just copy the doc example" | Several doc examples contain comments or trailing commas. Copy the shape, write valid JSON. |
@@ -251,8 +255,10 @@ File names, keys, reference names, identifiers and the variable, function, templ
 Use the connected Product-Live VS Code MCP for read-only lookups in the selected account. Discover the tools through their descriptions and argument schemas. If an expected tool is unavailable, identify the lookup that is blocked. For a job design, ask for missing keys only when the brief and the connected tools cannot resolve them.
 
 1. Use `list_tables` to identify the table. Pass its ID as `tableId` to `list_fields`, `list_partitions` or `list_screens` according to the question.
-2. Use `list_table_sections(tableId)` for section names. To inspect a screen layout, call `list_sections(screenId)` for its section placements. Match each `sectionId` to a table section ID for the name. Pass the placement's `screenSectionId` to `list_columns`. For nested fields or columns, use the parent object's ID as `parentId` with the same table or screen section.
-3. For another page of the same list, retain the parent arguments and `pageSize` and pass the returned `nextPage` as `page`. Before reporting all matches or concluding that a key is absent, follow the relevant pages until `nextPage` is null.
+2. Use `list_table_sections(tableId)` for section names. To inspect a screen layout, call `list_sections(screenId)` for its section placements. Match each `sectionId` to a table section ID for the name. Pass the placement's `screenSectionId` to `list_columns`. For nested fields or columns, use the parent object's ID as `parentId` with the same table or screen section. A placement with a `specificToFieldValueId` is specific to a category: a job that creates suggestions on that screen follows "Suggestions for human review" in `references/use-cases.md`.
+3. For another page of the same list, retain the parent arguments and `pageSize` and pass the returned `nextPage` as `page`. Before reporting all matches, choosing the fields a job targets or concluding that a key is absent, follow the relevant pages until `nextPage` is null.
+
+To find the fields marked with a metadata key, such as the fields an AI job fills, pass the key and the value to `list_fields` in its `metadata` argument when the schema offers it, and read every page. It also returns the description and unit of each field. The job still resolves these fields at launch (`data-field-find` with a `metadata.<key>` criterion). When the connected version shows no metadata, ask the user which fields carry the key only when the design depends on them.
 
 Use returned IDs for navigation and the field or table key required by the job task for its configuration. A screen column describes the layout. Match a column's `fieldId`, when present, to an ID from `list_fields` for the same table. When a label matches multiple objects, show their keys and parents and ask which one the user means.
 
@@ -268,15 +274,16 @@ The job format is closed: `job.json` holds only the root properties, the task en
 
 1. Catalog tasks over scripts for platform actions: a documented task that reads, writes, sends or generates beats a JavaScript asset that re-implements it. A conversion to XML whose only purpose is to feed a stylesheet is not such an action (principle 2).
 2. JSON first (`references/job-guidelines.md`): prefer `data-*` tasks when they cover the requested data and scope, `json-transform-jq` for shaping JSON, and `code-execute-javascript` for logic, parsing, dates and building files (the XML requests of other tasks included). Use XML tasks and XSLT for an XML-only task, a volume above the limits of the JSON tasks, an XML source or target imposed by the brief, an explicit instruction, or a complete screen definition whose export simplifies the flow (guidelines, section 1.1).
-3. `task-batch-execute` for parallel fan-out of independent executions. Use `DO_WHILE` when iterations depend on previous results, or when a declared connection task is needed to keep a secret out of a dynamic batch-building script (see `references/use-cases.md`).
+3. `task-batch-execute` for parallel fan-out of independent executions, not for a single call: a batch adds its own steps to the task it runs, so run one call directly, behind a `SWITCH` when it can be skipped. Use `DO_WHILE` when iterations depend on previous results, or when a declared connection task is needed to keep a secret out of a dynamic batch-building script (see `references/use-cases.md`).
 4. Add guards for a business condition that changes the outcome. With `SWITCH` (`value-param`) plus `TERMINATE`, the matching case holds the TERMINATE and the main flow stays at the top level. Do not add a routine `allFilesGenerated` guard after `file-generation-xlsx`; pass its outputs to the next task or the user.
 5. Periodic jobs are idempotent and never rely on a user selection.
 6. Secrets live in protected account variables and reach only connection inputs (passwords, tokens, `apiKey`); never XSLT params, emails, logs or JavaScript code.
 7. User-facing values go to `outputParameters` (or to the TERMINATE that ends the job).
-8. Document every decision in the README implementation notes and in the report; keep the job and task descriptions short and written for end users.
+8. Document in the README implementation notes the choices a reader cannot see in the job, and every decision in the report; keep the job and task descriptions short and written for end users.
 9. `timeoutSeconds` is not a job root or task envelope property. Use a timeout only inside the documented task input that supports it.
 10. Use `file-validation-xsd` to diagnose generated requests during development, then remove those checks from the final job. Keep XML validation only when it is an explicit business requirement of the brief.
-11. Keep jobs readable: 20 tasks or fewer at the top level (a convention of this skill; no platform limit is documented), snake_case reference names that say what the task does.
+11. Keep jobs small and readable. Count every task, nested ones included. When `references/use-cases.md` names a published job for the case, start from its design and justify each task you add by a requirement of the brief. Use snake_case reference names that say what the task does.
+12. Build for the requirements, not for every possible case. Each task, script, branch and check serves a requirement of the brief or a confirmed answer. A behavior the documentation does not describe is settled by a platform run (pl-job-run), not by code for every shape it could take. After the first successful run, remove the paths the run shows are not needed.
 
 ## When things go wrong
 

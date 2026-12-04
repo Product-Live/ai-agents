@@ -14,7 +14,7 @@ Use these skills in your coding assistant to work with Data Factory jobs.
 | `pl-job-run` | Create or update a job on your account, launch it with your inputs, inspect an execution or download its output files. |
 | `pl-update` | Check your installed version, update or uninstall the skills. |
 
-Version 1.1.0. Release notes: [CHANGELOG.md](CHANGELOG.md).
+Version 1.2.0. Release notes: [CHANGELOG.md](CHANGELOG.md).
 
 ## Requirements
 
@@ -30,6 +30,20 @@ Copy the command of your assistant: the Claude Code commands go in Claude Code, 
 ```text
 /plugin marketplace add Product-Live/ai-agents
 /plugin install product-live@product-live
+```
+
+Without the marketplace, run this command in a terminal instead.
+
+macOS, Linux:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/Product-Live/ai-agents/main/install.sh | bash -s -- --claude
+```
+
+Windows (PowerShell):
+
+```powershell
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/Product-Live/ai-agents/main/install.ps1))) -Claude
 ```
 
 ### Gemini CLI
@@ -137,17 +151,17 @@ When a job needs an account variable, `pl-job-build` helps you choose an existin
 
 ## Update
 
-- Claude Code: in a terminal, `claude plugin update product-live@product-live`, then start a new session. To update automatically: `/plugin`, tab Marketplaces, `product-live`, Enable auto-update.
+- Claude Code with the marketplace: in a terminal, `claude plugin update product-live@product-live`, then start a new session. To update automatically: `/plugin`, tab Marketplaces, `product-live`, Enable auto-update.
 - Gemini CLI: `gemini extensions update product-live`.
-- Codex, Vibe, Antigravity CLI: run the install command again, or ask your assistant "update the Product-Live skills".
+- Codex, Vibe, Antigravity CLI, Claude Code without the marketplace: run the install command again, or ask your assistant "update the Product-Live skills".
 
 When you use `pl-job-build` or `pl-job-run`, the assistant checks for a newer version once per conversation. If one is available, it shows the update command and continues your task. To check your installed version directly, ask `pl-update`.
 
 ## Uninstall
 
-- Claude Code: `/plugin uninstall product-live@product-live`.
+- Claude Code with the marketplace: `/plugin uninstall product-live@product-live`.
 - Gemini CLI: `gemini extensions uninstall product-live`.
-- Codex, Vibe, Antigravity CLI: the command below removes the Product-Live skills from every assistant where the installer put them, and nothing else. For an install in one project, run it from the project root and add `--local` (`-Local` on Windows).
+- Codex, Vibe, Antigravity CLI, Claude Code without the marketplace: the command below removes the Product-Live skills from every assistant where the installer put them, and nothing else. For an install in one project, run it from the project root and add `--local` (`-Local` on Windows).
 
 macOS, Linux:
 

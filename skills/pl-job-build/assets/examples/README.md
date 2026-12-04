@@ -39,6 +39,8 @@ Conventions shared by every example: kebab-case job `key`, snake_case `taskRefer
 
 Caveat for `export-selection-to-excel`: the table key comes from a global variable and the column order from the screen at `Position` 1 (or `screen_key`), not from the screen the job was launched from; the stylesheet reads screen columns only inside sections and never expands a `Column-Composite` column into its sub-columns. Copying it for an export of the current screen reproduces those gaps. For that need, read `${workflow.input.context.view.table.key}` and `${workflow.input.context.view.screen.key}`, read columns both inside and outside sections, read the sub-columns of each composite column both inside its `Section` elements and directly under it (the two documented shapes), and tolerate a composite column that lists none (not documented): see the `table-export-schema` and `table-import-schema` task references.
 
+Caveat for `ai-typo-detection-suggestions`: its suggestions do not carry the current category of the item. The suggestions panel needs that category to show a value of a screen section specific to a category (see the `data-suggestion-create` task reference), so a correction of such a field does not show. Its outputs give counts, without the suggestion ID and the fields sent for each item. A job built from it adds both.
+
 ## Validating an example locally
 
 - `node <path-to-skills>/pl-job-build/scripts/validate-job.js <folder>` then `package-job.js <folder>`. For `trigger-job-and-use-result/`, run both commands on each sub-folder (`trigger-job-and-use-result/export-items-by-ean` and `trigger-job-and-use-result/init-table-from-owner-items`), not on the parent folder.
