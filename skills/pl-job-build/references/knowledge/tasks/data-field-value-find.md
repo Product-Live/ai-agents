@@ -130,6 +130,7 @@ With `request.method = "ATTACHMENT"` and `request.contentType = "application/xml
 
 ## Gotchas and limits
 
+- The categories of a `CLASSIFICATION` field are field values too: `parentId` gives the parent category, and a screen section specific to a category holds the id of that field value (`specificToFieldValueId`, see `data-screen-section-find.md`). To get the id of a category from its key, search with `{"type": "in", "field": "key", "value": [...]}`.
 - Alpha task: a recent task, available on every account.
 - INLINE output is limited to 1000 elements; beyond that the task ends with an error. Use `options.limit`, or declare an ATTACHMENT output (`outputs: [{"mediaType": "application/xml", "outputMode": "ATTACHMENT", "outputKey": "xml"}]`) for large result sets.
 - `criteria` is a single object: use `in` or `notIn` for lists of values and `and` or `or` with `queries[]` for several conditions.

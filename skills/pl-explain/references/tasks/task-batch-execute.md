@@ -17,6 +17,7 @@ It is the parallelism primitive of Data Factory: parallel work always goes throu
 ## When not to use
 
 - When each iteration depends on the previous one (`loop`).
+- For a single execution: run the task itself, behind a `SWITCH` when it can be skipped. A batch adds its own steps to the task it runs (see "Gotchas and limits").
 - For `table-import-schema` and `table-refresh-items` (excluded; "an excluded name fails the batch immediately").
 
 ## Inputs
@@ -93,6 +94,7 @@ Dynamic list: a `code-execute-javascript` builder returns the whole `{ "tasks": 
 - "Do not put a ${...} placeholder under a key named tasks" (nor `loopOver`, `decisionCases`, `defaultCase`): job creation fails with an opaque error. Write `"json": "${build_tasks.output.result}"`, never `"json": { "tasks": "${...}" }`.
 - Array access such as `${run_batch.output.result.json[0].output.response.json}` is not shown in the documentation; prefer a `json-transform-jq` or `code-execute-javascript` step over `${run_batch.output.result.json}`.
 - `concurrency` above 5 is rejected; nesting a batch inside a batch is allowed with the same constraints. An empty list completes immediately with a zeroed summary.
+- A batch runs each entry through its own steps (validation, slots, merge of the results). Use it for many independent entries, not to replace a `SWITCH` around one call.
 
 ## Related tasks
 

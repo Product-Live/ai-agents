@@ -43,7 +43,7 @@ Find screen sections. Screen sections group columns within a screen and define t
 | outputs[].model | ENUM | no | default | default | Model of the output. |
 | pageSize | NUMBER | no | 200 | 1 to 1000 (higher values are clamped) | Number of elements fetched per page when the results are paginated. Documented in the shared fetch table; absent from the VS Code extension schema branch of this task. |
 
-Searchable fields seen in the documentation: `sectionId`; sort by `position`.
+Searchable fields seen in the documentation: `sectionId`, `id`, `screenId` and `specificToFieldValueId` (operators `eq`, `in` and `isNull` for the last one); sort by `position`.
 
 ### Request grammar (shared by every data-*-find task)
 
@@ -90,7 +90,7 @@ With `request.method = "ATTACHMENT"` and `request.contentType = "application/xml
 | ${find_screen_sections.output.result.json} | ARRAY | Array of screen_section objects (default INLINE JSON output, no key/response wrapper). |
 | ${find_screen_sections.output.result.json[0].id} | STRING | Id of the first element. |
 | ${find_screen_sections.output.result.xml} | FILE | XML file, when outputs declares mediaType application/xml, outputMode ATTACHMENT and outputKey xml. Usable wherever a FILE is expected. |
-| ${find_screen_sections.output.result.json[0].sectionId} | STRING | Table section displayed by this screen section; the entity also carries `object` (`screen_section`), `screenId`, `position`, `specificToFieldValueId` (empty string in the sample), `createdAt`, `updatedAt`. |
+| ${find_screen_sections.output.result.json[0].sectionId} | STRING | Table section displayed by this screen section; the entity also carries `object` (`screen_section`), `screenId`, `position`, `specificToFieldValueId` (empty or absent for a section common to all items, otherwise the id of a category, a field value of a `CLASSIFICATION` field: the section applies to the items of that category only, not to the items of its sub-categories), `createdAt`, `updatedAt`. |
 
 ## Example
 

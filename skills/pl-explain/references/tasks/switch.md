@@ -42,7 +42,7 @@ Unlike catalog tasks, the flow-control properties sit at task level, next to `in
 | ${check_status.output.evaluationResult} | ARRAY | "A single-element array holding the evaluated value of expression - the key looked up in decisionCases." |
 | ${check_status.output.selectedCase} | STRING | "The same evaluated value, as a plain string." |
 
-Outputs of tasks inside a branch that did not run resolve to `null`.
+Outputs of tasks inside a branch that did not run resolve to `null` (not stated by the documentation; the published PDF job relies on it).
 
 ## Example
 

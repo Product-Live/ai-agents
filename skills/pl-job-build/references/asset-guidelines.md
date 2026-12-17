@@ -114,6 +114,19 @@ function isCalendarDate(value) {
 
 For `DATE-TIME`, validate the full documented timestamp shape and timezone, check its leading date with this function, then check that parsing succeeds. A finite timestamp alone is insufficient. Reject the proposed value with a reason according to the job's failure policy; do not silently normalize it.
 
+### Keys that come from the catalogue
+
+A field key, an option key or a category key can be the name of an inherited property, such as `constructor`. When a script indexes an object with such a key, read own properties only. Otherwise the lookup returns a function where the script expects nothing.
+
+```javascript
+function own(object, key) {
+    if (object == null || typeof key !== 'string') return undefined;
+    return Object.prototype.hasOwnProperty.call(object, key) ? object[key] : undefined;
+}
+```
+
+Build an object indexed by such keys with `Object.create(null)`. Cover one such key in the local tests of the script.
+
 ### Static script checks
 
 Lint each JavaScript script, SWITCH or loop expression and jq expression with `scripts/lint-script.js` and fix every error. The lint is a static check: it never runs the script and never proves that the job works on the platform. Cover every documented shape of section 2 in the code itself (each optional element absent, each choice branch, empty values, repeated values, missing translations), not only the shape of the documentation example.
@@ -121,7 +134,7 @@ Lint each JavaScript script, SWITCH or loop expression and jq expression with `s
 ## 5. Write for the engine that runs the asset
 
 - XSLT: XSLT 3.0 and XPath 3.1 only, no processor-specific extension; `params[].select` values arrive as literal strings, file parameters as a path or URL string to open with `doc()` or `unparsed-text()`; declare each top-level `xsl:param` supplied by the job with a default and `as="xs:string"`, then convert inside (`xs:integer($n)`) and compare flags as strings (`normalize-space(upper-case($flag)) = 'YES'`). A `YES`/`NO` flag declared `as="xs:boolean"` cannot receive `YES`; whether the platform passes `xs:string` or untyped values is not documented. Declare `encoding="UTF-8"` on `xsl:output`; use `xsl:key` for lookups on large exports instead of repeated path searches.
-- JavaScript (`code-execute-javascript`): standard ECMAScript, no network, no modules, 10 minutes per task; read inputs from `$.data` and `$.resources`, return the result, `throw` to fail. A script that writes XML or HTML (the request of another task, an email) escapes every value and returns one file per execution (`references/job-guidelines.md`, section 6.3).
+- JavaScript (`code-execute-javascript`): standard ECMAScript, no network, no modules, 10 minutes per task; read inputs from `$.data` and `$.resources`, return the result, `throw` to fail. Write the code in a file under `assets/` passed as `expressionFile`. Keep an inline `expression` for a single line, such as `return JSON.parse($.data.content);`: the local runner tests a script file, not an inline expression. A script that writes XML or HTML (the request of another task, an email) escapes every value and returns one file per execution (`references/job-guidelines.md`, section 6.3).
 - JavaScript expressions of `SWITCH` and `DO_WHILE`: write ES5 syntax (no `let`, `const`, arrow functions or template literals) and no side effects; this is a conservative convention of these skills, the documentation states no language version.
 - jq: the platform subset has no date functions; guard optional paths with `?` and `// default`. The expression is written inline in `queryExpression`, a JSON string on one line with inner double quotes escaped: the task takes no expression file. When the logic no longer fits on a readable line, move it to `code-execute-javascript` with `expressionFile`.
 

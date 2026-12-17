@@ -134,7 +134,7 @@ Most file tasks can complete with partial failures. Read their documented flags 
 ## Performance and limits
 
 **How many tasks can a job have?**
-No hard limit is documented; keep jobs at 20 tasks or fewer (convention of these skills) and chain jobs for longer flows. Other key numbers: 256 KB per local variable, 200 000 items per export, 500 KB per imported item, 1000 elements for inline data task outputs. See `limits.md`.
+No hard limit is documented. These skills keep jobs small: every task, nested ones included, serves a requirement of the brief, starting from the published job of the case when there is one; chain jobs for longer flows. Other key numbers: 256 KB per local variable, 200 000 items per export, 500 KB per imported item, 1000 elements for inline data task outputs. See `limits.md`.
 
 **How long can a task run?**
 `timeoutSeconds` is not a job package property. Three task pages document a duration of their own: 10 minutes for `code-execute-javascript`, 600 seconds per `ai-prompt-execute` task, 2 hours per batch and per slot for `task-batch-execute`; the job chaining tasks have a configurable wait budget (default 3600 seconds, maximum 86400). The other tasks publish no duration but can still end in `TIMED_OUT`, so split long work. See `limits.md` section 4.
