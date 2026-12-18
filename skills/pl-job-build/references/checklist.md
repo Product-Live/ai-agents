@@ -17,7 +17,7 @@ Walk every line before packaging (create and modify modes) and during a review. 
 - [ ] Catalog tasks use `type: "SUB_WORKFLOW"` and `name` equal to the catalog name: fix the type.
 - [ ] Flow-control tasks put the keyword in `type` (`SWITCH`, `DO_WHILE`, `TERMINATE`, `SET_VARIABLE`, `WAIT`) with free text in `name`: never `"name": "switch", "type": "SUB_WORKFLOW"`.
 - [ ] `tasks`, `loopOver`, every `decisionCases.<case>` and `defaultCase` hold real arrays, never a placeholder string: inline the task list.
-- [ ] 20 tasks or fewer at the top level (a convention of this skill, not a platform limit): split into chained jobs or batch entries.
+- [ ] Every task, script, branch and check, nested ones included, serves a requirement of the brief or a confirmed answer, and a published job of the same case (`references/use-cases.md`) is the starting point when one exists: remove the part or ask the user.
 
 ## Wiring
 
@@ -46,6 +46,7 @@ Walk every line before packaging (create and modify modes) and during a review. 
 - [ ] XSLT declares `xsl:output` with `encoding="UTF-8"` and the right `method`; JavaScript reads `$.data`/`$.resources`, calls `log()` and ends with `return`; jq uses no date function and no `${` literal: fix the asset.
 - [ ] Every script asset follows `references/asset-guidelines.md`: English ASCII names, English comments and messages (unless the user explicitly asked for another language), every documented shape of its input handled (absent optional elements included), a stop signalled only on a broken contract or when the brief says fail, an actionable message for each stop: rewrite the asset.
 - [ ] Each JavaScript script, SWITCH or loop expression and jq expression passes `scripts/lint-script.js` without error: fix the script.
+- [ ] Every `code-execute-javascript` task longer than one line reads its code from `expressionFile`, so the local runner can test it: move the code to `assets/<name>.js`.
 - [ ] HTML for `notification-display-message` has no image, no heading above `h3`, no inline `style` attribute, no script, no asset or public URL reference: rewrite with classes in a `<style>` element.
 - [ ] HTML for `notification-send-email` carries `<meta name="pl-mail-to">` and `<meta name="pl-mail-subject">`: add the meta tags.
 
@@ -64,6 +65,13 @@ Walk every line before packaging (create and modify modes) and during a review. 
 - [ ] No routine `SWITCH`/`TERMINATE` guard on `allFilesGenerated` after `file-generation-xlsx`: remove it unless an explicit business requirement needs that branch.
 - [ ] `task-batch-execute` results are checked through `summary.errorCount` when one failed entry must fail the job: add the SWITCH plus TERMINATE.
 
+## Suggestions
+
+- [ ] Every `data-suggestion-create` operation uses the screen agreed during framing (the launch screen by default): fix the `screenId`.
+- [ ] A suggestion that holds a value for a column of a section specific to a category also holds the current category of the item, unchanged, as a `CLASSIFICATION` field: add it (`references/use-cases.md`, "Suggestions for human review").
+- [ ] A failed AI request, a refusal or an unreadable answer is reported for its item and the other items go on, unless the brief says fail: make the task optional and check its status.
+- [ ] The outputs give, for each item, the suggestion ID or the reason why none was created, and the keys of the fields sent: expose them.
+
 ## Scheduling and context
 
 - [ ] A periodic job never uses `USER_SELECTION`, FIELD or SCREEN inputs, or `context.view` (absent for `PERIODIC` and `API` origins): switch to `mode: "ALL"` or `REQUEST`.
@@ -80,7 +88,7 @@ Walk every line before packaging (create and modify modes) and during a review. 
 - [ ] README, comments and report describe platform behaviour only as stated in `references/knowledge`; anything else is written "not documented": reword.
 - [ ] An analytical report follows `references/bi-report-guidelines.md` for population, reconciled counts, identity evidence, chart meaning and exact tables; PDF output includes static rendering checks and their limits: correct the report or document the remaining checks.
 - [ ] When the job moves or deletes a source file after `table-import-items`, the Outcome section of the README states what happens to that file when items are rejected (the import task still completes, so the file is moved or deleted anyway): document it, never "moved only after a successful import".
-- [ ] The README holds a short objective and outcome, plus an implementation note for every task, including nested tasks (`references/job-guidelines.md`, section 7.1); setup, import and configuration steps belong to the report: complete or update the notes.
+- [ ] The README holds a short objective and outcome, plus implementation notes for the choices a reader cannot see in the job (`references/job-guidelines.md`, section 7.1); setup, import and configuration steps belong to the report: complete or update the notes.
 - [ ] CHANGELOG has an entry for this version (new version on every modify): add it.
 - [ ] `.jobignore` excludes packages and keeps `README.md`, `CHANGELOG.md` and every referenced asset: fix the globs.
 - [ ] When the job workspace is connected through the extension's MCP, every task supported by the local runner has a suite and the full run verifies the current files. Test suites, test-only fixtures and test output are excluded from the package. Report missing or blocked local checks separately.

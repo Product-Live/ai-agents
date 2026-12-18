@@ -2,11 +2,13 @@
 
 Ask at most 5 questions per exchange, together, with lettered options and the recommended option marked "(recommended)" for choices; ask for concrete values as free text. Skip a question when the brief, an instruction file (SKILL.md, Step 0) or an earlier reply answers it. Prioritize goal, trigger, sources, outputs and failure policy; then user inputs, transformations and naming. Follow up only for essential information still missing or contradictory. In sub-agent mode, if answers are needed and direct interaction is unavailable, return the "Needs input" handoff from SKILL.md so the calling assistant can relay the questions, then resume with the user's answers before designing.
 
+When an option changes the design, give its cost in the option itself: the tasks it adds and what it reads at each run (for example "reads the reference of every item of the partition at each run"). An option that costs more than the recommended one says so.
+
 The defaults below are recommendations for open framing choices, not answers to assume silently. Apply them when the user asks for or accepts them; a reply of "defaults" does not supply concrete values or resolve contradictions. If the brief is already complete, proceed without extra questions.
 
 Use the connected extension to resolve table, partition and field keys from the brief when possible (see "Account schema" in SKILL.md). Ask for remaining concrete values in the same message, including the FTP folder and file pattern, API domain and path, email recipients, cron expression, and the expected volume (items or file size) when the job reads a whole table or a file (it decides between the JSON route and the XML route, `job-guidelines.md`, section 5).
 
-For web research or product enrichment, use the matching case in `references/use-cases.md` to establish the search identifier before design. Include any unanswered case-specific question in the same exchange; do not ask again when the user already supplied the choice.
+For suggestions, web research, PDF documents or product enrichment, use the matching case in `references/use-cases.md` to establish the screen of the suggestions and the identifiers before design. Include any unanswered case-specific question in the same exchange; do not ask again when the user already supplied the choice.
 
 ## 1. Goal
 
@@ -61,6 +63,7 @@ What must exist when the job ends?
 - C: an email with a report or attachments (`notification-send-email`, recipients as meta tags in the HTML).
 - D: a message in the Actions panel (`notification-display-message`, exposed in `outputParameters`).
 - E: files sent to an FTP server or an HTTP endpoint.
+- F: suggestions on the items, reviewed before they change any value (`data-suggestion-create`). Each suggestion names a screen: the launch screen by default, otherwise ask for it now ("Suggestions for human review" in `use-cases.md`).
 - Default: whatever the brief implies; D is added to grid-launched jobs when the result is a count or a status. Skip when the brief states the outputs. Several outputs are allowed.
 
 ## 7. Failure policy

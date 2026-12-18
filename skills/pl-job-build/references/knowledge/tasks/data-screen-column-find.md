@@ -125,6 +125,7 @@ With `request.method = "ATTACHMENT"` and `request.contentType = "application/xml
 
 - Alpha task: a recent task, available on every account.
 - INLINE output is limited to 1000 elements; beyond that the task ends with an error. Use `options.limit`, or declare an ATTACHMENT output (`outputs: [{"mediaType": "application/xml", "outputMode": "ATTACHMENT", "outputKey": "xml"}]`) for large result sets.
+- One screen section per request: to read several sections, run the task through `task-batch-execute` with one entry per `screenSectionId`. A column with a `parentId` is a child of a composite column (the find request reference documents `parentId` for the children of a `COMPOSITE` field).
 - Reaching the columns needs the chain table, screen, screen section, columns (three find tasks) unless the ids are already known; `context.screenSectionId` is documented under "Context requirements", not in the shared fetch table.
 - `options.limit` is typed STRING in the shared table but written as a JSON number in every example; `sortOrder` appears as `ASC`/`DESC` in JSON and `asc`/`desc` in XML. The documentation shows both; prefer uppercase in JSON.
 - The documentation writes `request.file` as the placeholder `"@my-request.xml"`; that syntax is never defined. In a real job pass a file object produced by an earlier task or a `file://assets/<name>.xml` asset.

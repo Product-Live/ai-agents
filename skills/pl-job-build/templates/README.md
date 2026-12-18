@@ -10,8 +10,6 @@
 
 ## Implementation notes
 
-<Add one short note per task, identified by taskReferenceName, in execution order. Include tasks inside branches and loops, grouped by their parent when useful. Explain why the task is present, its useful inputs and outputs, and relevant limits or failure handling. Describe the implemented job without claiming that it was executed.>
+<One short note per choice a reader cannot see in the job: a limit, a trade-off the user accepted, a behavior the documentation does not describe, the reason for an XML route. Name the task by its taskReferenceName. Describe the implemented job without claiming that it was executed.>
 
-| Task | Implementation note |
-| -- | -- |
-| `<task_reference_name>` | <Reason for this task; useful input to output; relevant limit or failure handling.> |
+- `<task_reference_name>`: <the choice and its reason.>

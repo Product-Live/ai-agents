@@ -44,10 +44,11 @@ const NEW_INPUT_TYPES = ['TEXTAREA', 'DATE', 'FIELD', 'SCREEN'];
 const USER_INPUT_PROPERTIES = ['key', 'title', 'titleLocal', 'description', 'descriptionLocal', 'required', 'type', 'multiple', 'default', 'mode', 'options'];
 const REF_NAME = /^(?!workflow$)[\w-]+$/;
 const SNAKE_CASE = /^[a-z][a-z0-9_]*$/;
-const EXPRESSION = /\$\{([\w-]+)((?:\[\d+\])*(?:\.[\w-]+(?:\[\d+\])*)*)\}/g;
-const WHOLE_REFERENCE = /^\$\{[\w-]+(?:\[\d+\])*(?:\.[\w-]+(?:\[\d+\])*)*\}$/;
+const EXPRESSION = /\$\{([\w-]+)((?:\[(?:\d+|\*)\])*(?:\.[\w-]+(?:\[(?:\d+|\*)\])*)*)\}/g;
+const WHOLE_REFERENCE = /^\$\{[\w-]+(?:\[(?:\d+|\*)\])*(?:\.[\w-]+(?:\[(?:\d+|\*)\])*)*\}$/;
 const NO_GLOBAL_VARIABLE = { DO_WHILE: 'loop', SET_VARIABLE: 'set-variable', WAIT: 'wait' };
-const TOP_LEVEL_LIMIT = 20; // convention of these skills, not a platform limit
+// The whole apiKey value of an AI task: one account variable reference.
+const AI_KEY_REFERENCE = /^\$\{workflow\.globalVariables\.[a-z0-9_]+\}$/;
 // Descriptions are read by end users; details go to the README (convention of these skills).
 const DESCRIPTION_LIMITS = { job: 400, task: 160 };
 // The task pages state that these tasks provide no report output.
@@ -452,9 +453,6 @@ function lintRoot(ctx) {
   if ('userInputs' in job && !isObject(job.userInputs) && !Array.isArray(job.userInputs)) {
     report.error('E-STRUCTURAL', 'userInputs', 'userInputs must be an array', 'write "userInputs": [ ... ]');
   }
-  if (Array.isArray(job.tasks) && job.tasks.length > TOP_LEVEL_LIMIT) {
-    report.warn('W-TOO-MANY-TASKS', 'tasks', job.tasks.length + ' top-level tasks (these skills recommend at most ' + TOP_LEVEL_LIMIT + '; no platform limit is documented)', 'split the job into chained jobs or batch entries (task-batch-execute)');
-  }
 }
 
 function lintUserInputs(ctx) {
@@ -578,6 +576,11 @@ function lintTasks(ctx) {
             report.warn('W-GLOBALVAR-UNSUPPORTED', s.path, 'global variables are not supported in the inputs of ' + family, 'pass the value through a code-execute-javascript "data" object or a user input');
           }
         }
+      }
+      // The provider key goes from a protected account variable straight to the AI task (design principle 6).
+      // The message never repeats the value: it may be a key written in clear.
+      if (name === 'ai-prompt-execute' && 'apiKey' in task.inputParameters && !AI_KEY_REFERENCE.test(String(task.inputParameters.apiKey))) {
+        report.warn('W-AI-KEY-SOURCE', joinPath(joinPath(at, 'inputParameters'), 'apiKey'), 'the provider key is not read from an account variable', 'write "${workflow.globalVariables.<key>}" with the key of a protected variable: never a key in clear, a user input or the output of a task');
       }
     }
   }
@@ -729,7 +732,7 @@ function lintExpressions(ctx) {
       const match = EXPRESSION.exec(text);
       if (!match || match.index !== start) {
         const snippet = text.slice(start, Math.min(text.length, start + 40));
-        report.error('E-UNRESOLVED', s.path, 'literal "${" that is not a well-formed ${...} expression: ' + JSON.stringify(snippet), 'write ${<root>.<path>} with letters, digits, _, - and [n] only, or remove it');
+        report.error('E-UNRESOLVED', s.path, 'literal "${" that is not a well-formed ${...} expression: ' + JSON.stringify(snippet), 'write ${<root>.<path>} with letters, digits, _, -, [n] and [*] only, or remove it');
         cursor = start + 2;
         continue;
       }
@@ -739,7 +742,7 @@ function lintExpressions(ctx) {
   }
 
   function checkExpression(context, s, root, rest, setVars) {
-    const segments = rest.replace(/\[\d+\]/g, '').split('.').filter(Boolean);
+    const segments = rest.replace(/\[(?:\d+|\*)\]/g, '').split('.').filter(Boolean);
     const order = s.node ? s.node.order : Number.MAX_SAFE_INTEGER;
     const expr = '${' + root + rest + '}';
     if (root === 'workflow') {
@@ -795,7 +798,7 @@ function lintExpressions(ctx) {
     }
     const relation = branchRelation(s.node, target);
     if (relation === 'sibling') report.warn('W-SIBLING-BRANCH', s.path, expr + ' references a task in another branch of the same SWITCH: it never runs together with this one', 'read the value from a task that runs before the SWITCH, or a TERMINATE output');
-    else if (relation === 'inside') report.warn('W-BRANCH-OUTPUT', s.path, expr + ' references a task inside a SWITCH branch that may not run (the value may be null)', 'expose a flag or use the TERMINATE outputParameters of that branch');
+    else if (relation === 'inside') report.warn('W-BRANCH-OUTPUT', s.path, expr + ' references a task inside a SWITCH branch that may not run (the value may be null)', 'handle null where the value is read, or expose a flag');
   }
 }
 

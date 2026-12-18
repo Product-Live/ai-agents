@@ -38,6 +38,7 @@ Prefer `data-*` tasks when their documented inputs and outputs cover the request
 
 - All fields of the items: start with `data-item-find` for values and `data-field-find` for field titles and types. For Excel, `code-execute-javascript` can build the XML request consumed by `file-generation-xlsx`. Apply the documented volume limits and value handling rules in sections 5 and 6.4.
 - Common and specific columns of a screen: `table-export-schema` provides the screen definition in one XML document. Reconstructing it with `data-*` tasks can require screen section and column reads, then joins with field definitions. Prefer the schema export when it simplifies this complete reconstruction. Pairing it with `table-export-items` and XSLT is appropriate for an Excel export; record the scope and reason in the task descriptions and report.
+- Columns that apply to the selected items: read only what these items need. `data-screen-section-find` filtered on `specificToFieldValueId` returns the sections common to all items (no value) and the sections specific to their categories (the id of a category, read with `data-field-value-find` from its key). `data-screen-column-find` reads one section per request: run it through `task-batch-execute`. A specific section applies to the items of exactly that category, not to its sub-categories. A schema export would read the whole structure of a table that can hold thousands of categories.
 - `file-generation-xlsx` requires an XML request. This requirement alone does not select the source tasks: both a JSON flow and an XML flow can produce that request.
 
 Keep these scopes distinct in the transformation. A union of properties present on exported items does not reproduce a screen's common and specific columns. Claim screen coverage only when the transformation reads those screen definitions.
@@ -145,15 +146,17 @@ When the grid is the production entry point and the brief supplies sample produc
 
 Keep this object out of the job's `userInputs` form. Validate the required scope and a nonempty array of identifier strings. Trim and deduplicate the values while preserving leading zeros. Build one `in` criterion over `item.fields` with the given key and values. Use it in `data-item-find` with `findMode: "REQUEST"` scoped to the partition and level. Before enrichment or writes, verify exactly one item matches each distinct test identifier. End explicitly on incomplete input or unsupported origin. An empty selection must not trigger a table-wide read.
 
-Resolve the level from the effective screen when needed (`data-screen-find`). Feed one shared `data-field-find` the effective table and level and the requested metadata criteria. Use a `SWITCH` for the two item reads and expose the result of the executed branch through the same workflow variable. Subsequent tasks iterate over the returned items, use their IDs and the effective screen for suggestions, and report each outcome independently of the test input.
+Resolve the level from the effective screen when needed (`data-screen-find`). Feed one shared `data-field-find` the effective table and level and the requested metadata criteria. Use a `SWITCH` for the two item reads. At the end of each continuing branch, set the same workflow variable with just the data the next task consumes. For example, when looking up suggestions by destination, extract the distinct item IDs inside each branch and store those IDs. The shared lookup can then read one variable on either path. Full item rows can exceed the 256 KB limit per local variable. When later tasks need a large result, pass an attachment reference (section 6.2).
 
 Exercise the resolver with an app selection plus conflicting test parameters, an app launch missing its selection, and an API launch with valid and empty identifier lists. One remote API run can test the shared processing for all sample products. Report native selection coverage separately: it requires a launch from the grid.
+
+When simplifying a job, group checks on the same inputs that lead to the same decision. A JavaScript task can return one routing value for a single `SWITCH` when it already prepares or validates those inputs. Keep separate branches for outcomes that differ, such as an empty selection returning zero and an invalid launch failing before a write.
 
 ### 6.2 Large results and JSON files
 
 - Above 1000 elements, or when the result would make the next task input too long, declare `"outputs": [{"mediaType": "application/json", "outputMode": "ATTACHMENT", "outputKey": "json"}]`: `${<ref>.output.result.json}` is then a file (`references/knowledge/wiring.md`, section 4). The outputs table of the data tasks allows this combination, and the `export-job-executions-to-excel` and `ai-typo-detection-suggestions` examples use it.
 - Read that file in `code-execute-javascript`: `"resources": [{"key": "items", "file": "${<ref>.output.result.json}", "loadAs": "JSON"}]`, then pick the resource by its `key`. The file normally holds the array of elements; the example scripts also accept an object that wraps the array, because the exact content of the file is not documented.
-- Keep the payload small: in REQUEST or ALL, use options.includedFieldKeys and options.limit on data-item-find. Reject an empty computed whitelist: it returns every field. Read computed field keys from an INLINE output. With REQUEST, guard against an absent launch query before passing it as criteria.
+- Keep the payload small: in REQUEST or ALL, use options.includedFieldKeys and options.limit on data-item-find. Reject an empty computed whitelist: it returns every field. Read computed field keys from an INLINE output (`${<ref>.output.result.json[*].key}`). With REQUEST, guard against an absent launch query before passing it as criteria.
 - `findOptions` (partition scopes) and `pageSize` are documented on the `data-item-find` page and accepted by the validator. The VS Code extension schema does not list them, so the editor may flag them: keep them when the job needs them.
 
 ### 6.3 Write an XML or HTML file from a script
@@ -196,7 +199,7 @@ Summarised here, defined once elsewhere:
 
 Every job README includes an Implementation notes section after its short Objective and Outcome sections. Keep it aligned with the implemented job when creating or modifying a package.
 
-Write one short note per task, identified by its `taskReferenceName`, in execution order. Include tasks inside branches and loops; group them under their parent when that makes the flow easier to follow. Explain why the task is present, the inputs and outputs that matter, and any limit, fallback or failure handling needed to understand the choice. A compact table is suitable. Do not copy all input parameters or repeat the full task catalog.
+Write a note for each choice a reader cannot see in the job: a limit, a trade-off the user accepted, a behavior the documentation does not describe, the reason for an XML route. Name the task it concerns by its `taskReferenceName`. A task whose description says why it is there needs no note. Do not copy the input parameters or repeat the task catalog.
 
 Describe what the implementation does, without presenting validation or packaging as proof of execution. Variables to create, setup and import steps remain in the final report.
 
@@ -213,4 +216,5 @@ The `description` of the job and of each task are read by the people who launch 
 
 - Every XML task or XSLT asset used where this file prefers the JSON route carries its reason (a case of section 1) in its README implementation note, and the report lists it under "Instructions and guidelines" (`references/report-format.md`).
 - Modify mode: new parts follow these guidelines; a working XML part stays as it is unless the change request touches it or asks for the JSON route.
+- Modify mode, when the change alters how the job reads its data: ask for a run of the previous and of the new version on the same items, and compare what each one sends or writes before changing anything else.
 - Review mode: a departure without a reason is a low-severity finding whose fix proposes the JSON route; it is applied only on request.

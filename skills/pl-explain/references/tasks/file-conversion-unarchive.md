@@ -99,6 +99,7 @@ Listing shape:
 - The documentation tags `compressionMethod` and `password` as "required if mode = FILE or mode = FILES", but their descriptions say the method is auto-detected and the password is used "if appropriate". Treat both as optional; set `compressionMethod` explicitly when you know it.
 - The task ends COMPLETED even when an entry fails (`UNABLE_TO_EXTRACT_FILE` is a warning: "A single entry of the archive could not be extracted. The others still are."). Branch on `allFilesTransformed` with a `SWITCH`, not on the task status.
 - `file` is absent (not `null`) for an empty archive; the order of `files` is not documented.
+- The properties of each entry of `files` are not listed on the task page. The published generic jobs that read `files` in a script (17 and 18) use the `url` and the `filename` of each entry, and only the file name counts for them, not its folder in the archive. They skip the names that start with `._`, metadata files that macOS adds to an archive.
 - Report codes: `ARCHIVE_PROCESSED_SUCCESSFULLY` (info), `URL_NOT_REACHABLE`, `UNABLE_TO_EXTRACT_FILE` (warnings), `UNABLE_TO_OPEN_FILE`, `INVALID_PASSWORD`, `ARCHIVE_SIZE_TOO_BIG`, `TOO_MANY_FILES`, `INVALID_XML_FILE` (REQUEST mode), `UNARCHIVE_FAILED_TO_UPLOAD` (errors).
 - Use the `listing` `Path` values in an XSLT to filter extracted files by folder or extension before feeding them to the next task.
 - Report inputs `skipReportGeneration` and `logLevel` apply.
